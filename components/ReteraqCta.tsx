@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 
 type ReteraqCard = {
   src: string
@@ -33,8 +33,9 @@ export default function ReteraqCta({
   intervalMs = 5000,
   cardsPerPage = 3,
 }: Props) {
+  const validImages = useMemo(() => images.filter((card) => card.src.trim()), [images])
   const pageSize = Math.max(1, cardsPerPage)
-  const [visibleCards, setVisibleCards] = useState(() => images.slice(0, pageSize))
+  const [visibleCards, setVisibleCards] = useState(() => validImages.slice(0, pageSize))
 
   useEffect(() => {
     if (typeof window === 'undefined') return
@@ -44,14 +45,14 @@ export default function ReteraqCta({
       return
     }
 
-    if (images.length <= pageSize) return
+    if (validImages.length <= pageSize) return
 
     const id = setInterval(() => {
-      setVisibleCards(getRandomCards(images, pageSize))
+      setVisibleCards(getRandomCards(validImages, pageSize))
     }, intervalMs)
 
     return () => clearInterval(id)
-  }, [breakpoint, images, pageSize, redirectUrl, intervalMs])
+  }, [breakpoint, validImages, pageSize, redirectUrl, intervalMs])
 
   function handleClick(url?: string) {
     if (!url) return
@@ -59,7 +60,7 @@ export default function ReteraqCta({
     window.open(url, '_blank')
   }
 
-  if (!images.length) return null
+  if (!validImages.length) return null
 
   return (
     <div
